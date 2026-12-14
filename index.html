@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>어디가? — 인플루언서 일정 지도</title>
+<meta name="description" content="날짜를 누르면 인플루언서가 지도 위를 이동해 행사 장소에 도착합니다. 길찾기까지 한 번에.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; color: #1f2333; }
+  button, input { font-family: inherit; }
+  #map { position: fixed; inset: 0; background: #dfe9f3; }
+
+  #top { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 1000; pointer-events: none; }
+  #top > div > * { pointer-events: auto; }
+  #bar { display: flex; gap: 8px; align-items: center; }
+  #status { flex: 1; min-width: 0; background: #fff; border-radius: 16px; padding: 9px 14px; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
+  #status b { font-size: 15px; }
+  #status span { display: block; font-size: 13px; color: #6b7088; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fab { border: 0; background: #fff; border-radius: 16px; height: 52px; padding: 0 13px; font-size: 14px; font-weight: 700; box-shadow: 0 4px 16px rgba(0,0,0,.12); cursor: pointer; white-space: nowrap; color: #1f2333; }
+  .fab.on { background: #ff5c8a; color: #fff; }
+
+  #who { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  #q { flex: 0 0 104px; width: 104px; height: 38px; border: 0; border-radius: 19px; padding: 0 12px; font-size: 13px; box-shadow: 0 3px 10px rgba(0,0,0,.12); outline: none; }
+  #chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; flex: 1; }
+  #chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; height: 38px; border: 2px solid transparent; border-radius: 19px; background: #fff; padding: 0 12px 0 8px; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.12); display: flex; align-items: center; gap: 5px; color: #1f2333; }
+  .chip em { font-style: normal; font-size: 18px; }
+  .chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+  .chip small { font-weight: 500; color: #8a8fa6; }
+  .chip.sel { border-color: var(--c, #1f2333); background: var(--c, #1f2333); color: #fff; }
+  .chip.sel small { color: rgba(255,255,255,.8); }
+
+  #bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
+  #bottom > * { pointer-events: auto; }
+
+  #card { background: #fff; border-radius: 20px; padding: 16px; margin: 0 auto 10px; max-width: 520px; max-height: 42vh; overflow-y: auto; box-shadow: 0 8px 28px rgba(0,0,0,.18); transform: translateY(20px); opacity: 0; transition: .3s; visibility: hidden; }
+  #card.show { transform: none; opacity: 1; visibility: visible; }
+  #card .by { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  #card h2 { margin: 0 0 6px; font-size: 18px; }
+  #card .meta { font-size: 14px; color: #555a70; line-height: 1.6; }
+  #card .dist { margin-top: 6px; font-size: 13px; font-weight: 700; color: #ff5c8a; }
+  #card .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  #card .btns button, #card .btns a { flex: 1 1 110px; border: 0; border-radius: 12px; padding: 12px 8px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; color: #1f2333; background: #eef0f6; }
+  #card .kakao { background: #fee500 !important; }
+  #card .naver { background: #03c75a !important; color: #fff !important; }
+  #card .google { background: #4285f4 !important; color: #fff !important; }
+  .row { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: #f6f7fb; border-radius: 14px; padding: 10px 12px; margin-top: 8px; cursor: pointer; text-align: left; color: #1f2333; border-left: 5px solid var(--c); }
+  .row em { font-style: normal; font-size: 26px; }
+  .row img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+  .row b { display: block; font-size: 14px; }
+  .row span { display: block; font-size: 12px; color: #6b7088; }
+
+  #strip { background: #fff; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,.14); max-width: 720px; margin: 0 auto; padding: 8px; }
+  #monthbar { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px; font-weight: 800; font-size: 15px; }
+  #monthbar button { border: 0; background: #eef0f6; border-radius: 10px; width: 34px; height: 30px; font-size: 16px; cursor: pointer; color: #1f2333; }
+  #days { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  #days::-webkit-scrollbar { display: none; }
+  .day { flex: 0 0 46px; height: 62px; border: 0; border-radius: 14px; background: #f4f5fa; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: inherit; }
+  .day small { font-size: 11px; color: #8a8fa6; }
+  .day b { font-size: 16px; }
+  .day i { font-style: normal; font-size: 12px; height: 14px; line-height: 14px; }
+  .day i.n { background: #ff5c8a; color: #fff; border-radius: 7px; min-width: 16px; padding: 0 4px; font-size: 10px; font-weight: 700; }
+  .day.today { outline: 2px solid #ff5c8a; outline-offset: -2px; }
+  .day.sel { background: #1f2333; color: #fff; }
+  .day.sel small { color: #c9cce0; }
+  .day.sun small { color: #e5484d; }
+
+  /* 캐릭터 */
+  .char { position: relative; width: 64px; height: 84px; text-align: center; cursor: pointer; }
+  .char .body { font-size: 42px; line-height: 1; position: absolute; left: 0; right: 0; bottom: 6px; filter: drop-shadow(0 4px 3px rgba(0,0,0,.3)); animation: idle 1.6s ease-in-out infinite; }
+  .char .body img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 3px solid var(--c); background: #fff; }
+  .char.moving .body { animation: walk .35s ease-in-out infinite; }
+  .char .tag { position: absolute; left: 50%; top: -4px; transform: translateX(-50%); background: var(--c); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 10px; white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+  .char .badge { position: absolute; right: -4px; bottom: 2px; font-size: 22px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  .char.flip .badge { transform: scaleX(-1); }
+  @keyframes idle { 50% { translate: 0 -3px; } }
+  @keyframes walk { 0%,100% { translate: 0 0; rotate: -6deg; } 50% { translate: 0 -6px; rotate: 6deg; } }
+
+  .pin { width: 34px; height: 34px; border-radius: 50% 50% 50% 4px; rotate: -45deg; background: #fff; border: 2px solid var(--c, #ff5c8a); display: grid; place-items: center; box-shadow: 0 3px 8px rgba(0,0,0,.25); cursor: pointer; }
+  .pin span { rotate: 45deg; font-size: 16px; }
+  .pin.past { border-color: #b5b9cc; opacity: .75; }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: #2f7bff; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47,123,255,.25); }
+
+  #toast { position: fixed; top: 130px; left: 50%; transform: translateX(-50%); z-index: 2000; background: #1f2333; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0; transition: .3s; pointer-events: none; max-width: 90vw; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="top">
+  <div id="bar">
+    <div id="status"><b id="title"></b><span id="where"></span></div>
+    <button class="fab" id="btnMe" title="내 위치 표시">📍</button>
+    <button class="fab" id="btnPlay" title="이번 달 일정 재생">▶ 재생</button>
+  </div>
+  <div id="who">
+    <input id="q" type="search" placeholder="🔍 이름 검색" autocomplete="off">
+    <div id="chips"></div>
+  </div>
+</div>
+
+<div id="bottom">
+  <div id="card"></div>
+  <div id="strip">
+    <div id="monthbar"><button id="prevM">‹</button><span id="monthLabel"></span><button id="nextM">›</button></div>
+    <div id="days"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="schedule.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
