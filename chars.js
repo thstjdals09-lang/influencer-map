@@ -76,10 +76,14 @@
        <path d="M13.2 31 Q12 11 32 10.5 Q52 11 50.8 31 Q47 22 39 20.5 Q33 25 25 21 Q17 23 13.2 31Z" fill="${k.hair}"/>` +
       faceParts(state) + accessory(k.acc, outfit);
     return headOnly
-      ? `<svg class="ch" viewBox="6 -5 52 56" style="overflow:visible" aria-hidden="true">${head}</svg>`
-      : `<svg class="ch st-${state}" viewBox="0 0 64 80" width="64" height="80" style="overflow:visible" aria-hidden="true">${head}</svg>`;
+      ? `<svg xmlns="http://www.w3.org/2000/svg" class="ch" viewBox="6 -5 52 56" style="overflow:visible" aria-hidden="true">${head}</svg>`
+      : `<svg xmlns="http://www.w3.org/2000/svg" class="ch st-${state}" viewBox="0 0 64 80" width="64" height="80" style="overflow:visible" aria-hidden="true">${head}</svg>`;
   }
 
   window.charSVG = (f, state) => draw(f, state || 'idle', false);
   window.headSVG = f => draw(f, 'walk', true);
+  // 행사장에 모여든 작은 팬 캐릭터 (i 번째마다 색이 다름)
+  const FAN = ['#ffb3c7', '#ffd27a', '#9fe0d6', '#b9b0ff', '#9fd0ff', '#ffc09f'];
+  const FANHAIR = ['#5a3d2b', '#2f3a5c', '#8a5a3a', '#3b2f2f'];
+  window.fanSVG = i => `<svg viewBox="0 0 22 26" aria-hidden="true"><path d="M5 16 Q11 12 17 16 L18 24 Q11 26 4 24Z" fill="${FAN[i % FAN.length]}"/><circle cx="11" cy="9" r="8" fill="${FANHAIR[i % FANHAIR.length]}"/><circle cx="11" cy="10.5" r="6.6" fill="#ffe1cf"/><circle cx="8.6" cy="11" r="1.1" fill="#3a2a35"/><circle cx="13.4" cy="11" r="1.1" fill="#3a2a35"/><path d="M9.6 13.6 Q11 15 12.4 13.6" fill="none" stroke="#3a2a35" stroke-width=".8" stroke-linecap="round"/></svg>`;
 })();

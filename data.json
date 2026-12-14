@@ -1,0 +1,87 @@
+{
+ "influencers": [
+  {
+   "id": "luna",
+   "name": "루나",
+   "category": "뷰티",
+   "color": "#ff5c8a",
+   "bio": "뷰티 크리에이터. 팝업과 팬미팅으로 전국을 돌아다녀요.",
+   "links": {},
+   "look": {"hair": "#6b4636", "style": "long", "acc": "bow"},
+   "base": {"name": "서울", "lat": 37.5665, "lng": 126.978},
+   "events": [
+    {"date": "2026-12-05", "time": "14:00 – 18:00", "type": "popup", "title": "성수 팝업스토어 오픈", "place": "성수동 연무장길", "address": "서울 성동구 연무장길", "lat": 37.5427, "lng": 127.0565, "country": "KR"},
+    {"date": "2026-12-09", "time": "10:00 – 15:00", "type": "shoot", "title": "예능 프로그램 녹화", "place": "상암 디지털미디어시티", "address": "서울 마포구 상암동", "lat": 37.5796, "lng": 126.89, "country": "KR"},
+    {"date": "2026-12-14", "time": "19:00 – 21:00", "type": "fanmeet", "title": "연말 팬미팅", "place": "홍대입구역 인근 공연장", "address": "서울 마포구 양화로", "lat": 37.5563, "lng": 126.9236, "country": "KR"},
+    {"date": "2026-12-19", "time": "13:00 – 17:00", "type": "festival", "title": "부산 크리에이터 페스티벌", "place": "벡스코", "address": "부산 해운대구 APEC로 55", "lat": 35.1691, "lng": 129.136, "country": "KR"},
+    {"date": "2026-12-24", "time": "12:00 – 20:00", "type": "popup", "title": "도쿄 크리스마스 팝업", "place": "시부야", "address": "Shibuya, Tokyo", "lat": 35.6595, "lng": 139.7005, "country": "JP"},
+    {"date": "2026-12-28", "time": "09:00 – 16:00", "type": "travel", "title": "제주 브이로그 촬영", "place": "성산일출봉", "address": "제주 서귀포시 성산읍", "lat": 33.4581, "lng": 126.9425, "country": "KR"},
+    {"date": "2027-01-03", "time": "15:00 – 17:00", "type": "fanmeet", "title": "새해 사인회", "place": "코엑스", "address": "서울 강남구 영동대로 513", "lat": 37.5126, "lng": 127.059, "country": "KR"}
+   ]
+  },
+  {
+   "id": "doyun",
+   "name": "도윤",
+   "category": "먹방",
+   "color": "#ff9f1c",
+   "bio": "전국 맛집을 찾아다니는 먹방 크리에이터.",
+   "links": {},
+   "look": {"hair": "#3b2f2f", "style": "short", "acc": "chef"},
+   "base": {"name": "서울", "lat": 37.5665, "lng": 126.978},
+   "events": [
+    {"date": "2026-12-03", "time": "11:00 – 14:00", "type": "shoot", "title": "광장시장 먹방 촬영", "place": "광장시장", "address": "서울 종로구 창경궁로 88", "lat": 37.5701, "lng": 126.9996, "country": "KR"},
+    {"date": "2026-12-11", "time": "12:00 – 16:00", "type": "travel", "title": "전주 맛집 투어", "place": "전주 한옥마을", "address": "전북 전주시 완산구", "lat": 35.815, "lng": 127.153, "country": "KR"},
+    {"date": "2026-12-14", "time": "13:00 – 15:00", "type": "popup", "title": "빵지순례 팬 모임", "place": "대전 은행동", "address": "대전 중구 은행동", "lat": 36.3277, "lng": 127.4273, "country": "KR"},
+    {"date": "2026-12-19", "time": "13:00 – 17:00", "type": "festival", "title": "부산 크리에이터 페스티벌", "place": "벡스코", "address": "부산 해운대구 APEC로 55", "lat": 35.17, "lng": 129.1372, "country": "KR"},
+    {"date": "2026-12-26", "time": "18:00 – 21:00", "type": "shoot", "title": "방콕 야시장 먹방", "place": "시암", "address": "Siam, Bangkok", "lat": 13.746, "lng": 100.534, "country": "TH"}
+   ]
+  },
+  {
+   "id": "harin",
+   "name": "하린",
+   "category": "여행",
+   "color": "#2ec4b6",
+   "bio": "부산에서 출발하는 여행 브이로거.",
+   "links": {},
+   "look": {"hair": "#f0b35a", "style": "twin", "acc": "cap"},
+   "base": {"name": "부산", "lat": 35.1796, "lng": 129.0756},
+   "events": [
+    {"date": "2026-12-06", "time": "07:00 – 10:00", "type": "travel", "title": "해운대 일출 브이로그", "place": "해운대 해수욕장", "address": "부산 해운대구 우동", "lat": 35.1587, "lng": 129.1604, "country": "KR"},
+    {"date": "2026-12-14", "time": "10:00 – 17:00", "type": "travel", "title": "강릉 카페거리 촬영", "place": "안목해변", "address": "강원 강릉시 창해로", "lat": 37.772, "lng": 128.948, "country": "KR"},
+    {"date": "2026-12-20", "time": "14:00 – 16:00", "type": "fanmeet", "title": "여행 토크 콘서트", "place": "대구 동성로", "address": "대구 중구 동성로", "lat": 35.869, "lng": 128.594, "country": "KR"},
+    {"date": "2026-12-28", "time": "10:00 – 15:00", "type": "travel", "title": "제주 겨울 여행", "place": "성산일출봉", "address": "제주 서귀포시 성산읍", "lat": 33.459, "lng": 126.941, "country": "KR"}
+   ]
+  },
+  {
+   "id": "gio",
+   "name": "지오",
+   "category": "게임",
+   "color": "#6c5ce7",
+   "bio": "게임 방송과 오프라인 행사를 오가는 스트리머.",
+   "links": {},
+   "look": {"hair": "#2f3a5c", "style": "short", "acc": "headset"},
+   "base": {"name": "서울", "lat": 37.5665, "lng": 126.978},
+   "events": [
+    {"date": "2026-12-08", "time": "19:00 – 22:00", "type": "shoot", "title": "합동 방송 녹화", "place": "잠실 롯데월드몰", "address": "서울 송파구 올림픽로 300", "lat": 37.513, "lng": 127.104, "country": "KR"},
+    {"date": "2026-12-14", "time": "11:00 – 18:00", "type": "festival", "title": "게임쇼 무대 행사", "place": "킨텍스", "address": "경기 고양시 일산서구 킨텍스로", "lat": 37.669, "lng": 126.746, "country": "KR"},
+    {"date": "2026-12-22", "time": "15:00 – 18:00", "type": "fanmeet", "title": "팬 사인회", "place": "더현대 서울", "address": "서울 영등포구 여의대로 108", "lat": 37.5259, "lng": 126.9284, "country": "KR"}
+   ]
+  },
+  {
+   "id": "moka",
+   "name": "모카",
+   "category": "댄스",
+   "color": "#00a8e8",
+   "bio": "버스킹과 챌린지 영상의 댄스 크리에이터.",
+   "links": {},
+   "look": {"hair": "#ff7aa8", "style": "bun", "acc": "star"},
+   "base": {"name": "서울", "lat": 37.5665, "lng": 126.978},
+   "events": [
+    {"date": "2026-12-10", "time": "16:00 – 18:00", "type": "festival", "title": "버스킹 공연", "place": "홍대 걷고싶은거리", "address": "서울 마포구 어울마당로", "lat": 37.5549, "lng": 126.922, "country": "KR"},
+    {"date": "2026-12-17", "time": "14:00 – 17:00", "type": "shoot", "title": "챌린지 영상 촬영", "place": "인천 송도 센트럴파크", "address": "인천 연수구 컨벤시아대로", "lat": 37.392, "lng": 126.639, "country": "KR"},
+    {"date": "2026-12-19", "time": "18:00 – 20:00", "type": "festival", "title": "부산 크리에이터 페스티벌 축하 무대", "place": "벡스코", "address": "부산 해운대구 APEC로 55", "lat": 35.1683, "lng": 129.135, "country": "KR"},
+    {"date": "2026-12-31", "time": "22:00 – 24:00", "type": "festival", "title": "카운트다운 공연", "place": "코엑스", "address": "서울 강남구 영동대로 513", "lat": 37.5126, "lng": 127.059, "country": "KR"}
+   ]
+  }
+ ]
+}

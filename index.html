@@ -4,131 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>어디가? — 인플루언서 일정 지도</title>
-<meta name="description" content="날짜를 누르면 인플루언서가 지도 위를 이동해 행사 장소에 도착합니다. 길찾기까지 한 번에.">
+<meta name="description" content="날짜를 누르면 인플루언서가 지도 위를 걸어 행사장으로! 팬미팅·팝업·공연 일정과 길찾기를 한 번에. 루나, 도윤, 하린, 지오, 모카 등 5명의 일정.">
+<link rel="canonical" href="https://thstjdals09-lang.github.io/influencer-map/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="어디가?">
+<meta property="og:title" content="어디가? — 인플루언서 일정 지도">
+<meta property="og:description" content="날짜를 누르면 인플루언서가 지도 위를 걸어 행사장으로! 팬미팅·팝업·공연 일정과 길찾기를 한 번에. 루나, 도윤, 하린, 지오, 모카 등 5명의 일정.">
+<meta property="og:url" content="https://thstjdals09-lang.github.io/influencer-map/">
+<meta property="og:image" content="https://thstjdals09-lang.github.io/influencer-map/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff5c8a">
+<meta name="root" content="">
+<meta name="page-id" content="">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; font-family: 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; color: #1f2333; }
-  button, input { font-family: inherit; }
-  #map { position: fixed; inset: 0; background: #dfe9f3; }
-
-  #top { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 1000; pointer-events: none; }
-  #top > div > * { pointer-events: auto; }
-  #bar { display: flex; gap: 8px; align-items: center; }
-  #status { flex: 1; min-width: 0; background: #fff; border-radius: 16px; padding: 9px 14px; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
-  #status b { font-size: 15px; }
-  #status span { display: block; font-size: 13px; color: #6b7088; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fab { border: 0; background: #fff; border-radius: 16px; height: 52px; padding: 0 13px; font-size: 14px; font-weight: 700; box-shadow: 0 4px 16px rgba(0,0,0,.12); cursor: pointer; white-space: nowrap; color: #1f2333; }
-  .fab.on { background: #ff5c8a; color: #fff; }
-
-  #who { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
-  #q { flex: 0 0 104px; width: 104px; height: 38px; border: 0; border-radius: 19px; padding: 0 12px; font-size: 13px; box-shadow: 0 3px 10px rgba(0,0,0,.12); outline: none; }
-  #chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; flex: 1; }
-  #chips::-webkit-scrollbar { display: none; }
-  .chip { flex: 0 0 auto; height: 38px; border: 2px solid transparent; border-radius: 19px; background: #fff; padding: 0 12px 0 8px; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.12); display: flex; align-items: center; gap: 5px; color: #1f2333; }
-  .chip em { font-style: normal; font-size: 18px; }
-  .chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-  .chip small { font-weight: 500; color: #8a8fa6; }
-  .chip.sel { border-color: var(--c, #1f2333); background: var(--c, #1f2333); color: #fff; }
-  .chip.sel small { color: rgba(255,255,255,.8); }
-
-  #bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
-  #bottom > * { pointer-events: auto; }
-
-  #card { background: #fff; border-radius: 20px; padding: 16px; margin: 0 auto 10px; max-width: 520px; max-height: 42vh; overflow-y: auto; box-shadow: 0 8px 28px rgba(0,0,0,.18); transform: translateY(20px); opacity: 0; transition: .3s; visibility: hidden; }
-  #card.show { transform: none; opacity: 1; visibility: visible; }
-  #card .by { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-  #card h2 { margin: 0 0 6px; font-size: 18px; }
-  #card .meta { font-size: 14px; color: #555a70; line-height: 1.6; }
-  #card .dist { margin-top: 6px; font-size: 13px; font-weight: 700; color: #ff5c8a; }
-  #card .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  #card .btns button, #card .btns a { flex: 1 1 110px; border: 0; border-radius: 12px; padding: 12px 8px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; color: #1f2333; background: #eef0f6; }
-  #card .kakao { background: #fee500 !important; }
-  #card .naver { background: #03c75a !important; color: #fff !important; }
-  #card .google { background: #4285f4 !important; color: #fff !important; }
-  .row { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: #f6f7fb; border-radius: 14px; padding: 10px 12px; margin-top: 8px; cursor: pointer; text-align: left; color: #1f2333; border-left: 5px solid var(--c); }
-  .row em { font-style: normal; font-size: 26px; }
-  .row img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
-  .row b { display: block; font-size: 14px; }
-  .row span { display: block; font-size: 12px; color: #6b7088; }
-
-  #strip { background: #fff; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,.14); max-width: 720px; margin: 0 auto; padding: 8px; }
-  #monthbar { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 6px; font-weight: 800; font-size: 15px; }
-  #monthbar button { border: 0; background: #eef0f6; border-radius: 10px; width: 34px; height: 30px; font-size: 16px; cursor: pointer; color: #1f2333; }
-  #days { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-  #days::-webkit-scrollbar { display: none; }
-  .day { flex: 0 0 46px; height: 62px; border: 0; border-radius: 14px; background: #f4f5fa; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: inherit; }
-  .day small { font-size: 11px; color: #8a8fa6; }
-  .day b { font-size: 16px; }
-  .day i { font-style: normal; font-size: 12px; height: 14px; line-height: 14px; }
-  .day i.n { background: #ff5c8a; color: #fff; border-radius: 7px; min-width: 16px; padding: 0 4px; font-size: 10px; font-weight: 700; }
-  .day.today { outline: 2px solid #ff5c8a; outline-offset: -2px; }
-  .day.sel { background: #1f2333; color: #fff; }
-  .day.sel small { color: #c9cce0; }
-  .day.sun small { color: #e5484d; }
-
-  /* 캐릭터 */
-  .char { position: relative; width: 64px; height: 98px; text-align: center; cursor: pointer; }
-  .char .body { position: absolute; left: 0; bottom: 0; width: 64px; height: 80px; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); animation: idle 1.6s ease-in-out infinite; }
-  .char .body svg { display: block; }
-  .char .body img { width: 46px; height: 46px; margin-top: 26px; border-radius: 50%; object-fit: cover; border: 3px solid var(--c); background: #fff; }
-  .char.moving .body { animation: ride .4s ease-in-out infinite; }
-  .char.flip .body svg { transform: scaleX(-1); }
-  .char .tag { position: absolute; left: 50%; top: 0; transform: translateX(-50%); background: var(--c); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 10px; white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,.2); z-index: 1; }
-  .char .badge { position: absolute; right: -8px; bottom: 26px; font-size: 20px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
-  .st-walk .lg1 { transform-origin: 28px 62px; animation: leg .3s ease-in-out infinite alternate; }
-  .st-walk .lg2 { transform-origin: 36px 62px; animation: leg .3s ease-in-out infinite alternate-reverse; }
-  .wave { transform-origin: 44px 53px; animation: wave .45s ease-in-out infinite alternate; }
-  .zz { animation: zz 1.6s ease-in-out infinite; }
-  @keyframes idle { 50% { translate: 0 -3px; } }
-  @keyframes ride { 50% { translate: 0 -3px; } }
-  @keyframes leg { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
-  @keyframes wave { from { transform: rotate(-14deg); } to { transform: rotate(12deg); } }
-  @keyframes zz { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
-  .chip svg { width: 26px; height: 26px; flex: 0 0 auto; }
-  .row svg { width: 38px; height: 38px; flex: 0 0 auto; }
-  #card .by { display: flex; align-items: center; gap: 4px; }
-  #card .by svg { width: 24px; height: 24px; }
-
-  .pin { width: 34px; height: 34px; border-radius: 50% 50% 50% 4px; rotate: -45deg; background: #fff; border: 2px solid var(--c, #ff5c8a); display: grid; place-items: center; box-shadow: 0 3px 8px rgba(0,0,0,.25); cursor: pointer; }
-  .pin span { rotate: 45deg; font-size: 16px; }
-  .pin.past { border-color: #b5b9cc; opacity: .75; }
-  .me { width: 18px; height: 18px; border-radius: 50%; background: #2f7bff; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47,123,255,.25); }
-
-  #toast { position: fixed; top: 130px; left: 50%; transform: translateX(-50%); z-index: 2000; background: #1f2333; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0; transition: .3s; pointer-events: none; max-width: 90vw; }
-  #toast.show { opacity: 1; }
-</style>
+<link rel="stylesheet" href="style.css?v=6a44bd1f">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "어디가?", "url": "https://thstjdals09-lang.github.io/influencer-map/"}, {"@type": "Event", "name": "루나 · 연말 팬미팅", "startDate": "2026-12-14T19:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "홍대입구역 인근 공연장", "address": "서울 마포구 양화로", "geo": {"@type": "GeoCoordinates", "latitude": 37.5563, "longitude": 126.9236}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2026-12-14", "endDate": "2026-12-14T21:00+09:00"}, {"@type": "Event", "name": "도윤 · 빵지순례 팬 모임", "startDate": "2026-12-14T13:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "대전 은행동", "address": "대전 중구 은행동", "geo": {"@type": "GeoCoordinates", "latitude": 36.3277, "longitude": 127.4273}}, "performer": {"@type": "Person", "name": "도윤"}, "url": "https://thstjdals09-lang.github.io/influencer-map/doyun/#2026-12-14", "endDate": "2026-12-14T15:00+09:00"}, {"@type": "Event", "name": "하린 · 강릉 카페거리 촬영", "startDate": "2026-12-14T10:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "안목해변", "address": "강원 강릉시 창해로", "geo": {"@type": "GeoCoordinates", "latitude": 37.772, "longitude": 128.948}}, "performer": {"@type": "Person", "name": "하린"}, "url": "https://thstjdals09-lang.github.io/influencer-map/harin/#2026-12-14", "endDate": "2026-12-14T17:00+09:00"}, {"@type": "Event", "name": "지오 · 게임쇼 무대 행사", "startDate": "2026-12-14T11:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "킨텍스", "address": "경기 고양시 일산서구 킨텍스로", "geo": {"@type": "GeoCoordinates", "latitude": 37.669, "longitude": 126.746}}, "performer": {"@type": "Person", "name": "지오"}, "url": "https://thstjdals09-lang.github.io/influencer-map/gio/#2026-12-14", "endDate": "2026-12-14T18:00+09:00"}, {"@type": "Event", "name": "모카 · 챌린지 영상 촬영", "startDate": "2026-12-17T14:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "인천 송도 센트럴파크", "address": "인천 연수구 컨벤시아대로", "geo": {"@type": "GeoCoordinates", "latitude": 37.392, "longitude": 126.639}}, "performer": {"@type": "Person", "name": "모카"}, "url": "https://thstjdals09-lang.github.io/influencer-map/moka/#2026-12-17", "endDate": "2026-12-17T17:00+09:00"}, {"@type": "Event", "name": "루나 · 부산 크리에이터 페스티벌", "startDate": "2026-12-19T13:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "벡스코", "address": "부산 해운대구 APEC로 55", "geo": {"@type": "GeoCoordinates", "latitude": 35.1691, "longitude": 129.136}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2026-12-19", "endDate": "2026-12-19T17:00+09:00"}, {"@type": "Event", "name": "도윤 · 부산 크리에이터 페스티벌", "startDate": "2026-12-19T13:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "벡스코", "address": "부산 해운대구 APEC로 55", "geo": {"@type": "GeoCoordinates", "latitude": 35.17, "longitude": 129.1372}}, "performer": {"@type": "Person", "name": "도윤"}, "url": "https://thstjdals09-lang.github.io/influencer-map/doyun/#2026-12-19", "endDate": "2026-12-19T17:00+09:00"}, {"@type": "Event", "name": "모카 · 부산 크리에이터 페스티벌 축하 무대", "startDate": "2026-12-19T18:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "벡스코", "address": "부산 해운대구 APEC로 55", "geo": {"@type": "GeoCoordinates", "latitude": 35.1683, "longitude": 129.135}}, "performer": {"@type": "Person", "name": "모카"}, "url": "https://thstjdals09-lang.github.io/influencer-map/moka/#2026-12-19", "endDate": "2026-12-19T20:00+09:00"}, {"@type": "Event", "name": "하린 · 여행 토크 콘서트", "startDate": "2026-12-20T14:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "대구 동성로", "address": "대구 중구 동성로", "geo": {"@type": "GeoCoordinates", "latitude": 35.869, "longitude": 128.594}}, "performer": {"@type": "Person", "name": "하린"}, "url": "https://thstjdals09-lang.github.io/influencer-map/harin/#2026-12-20", "endDate": "2026-12-20T16:00+09:00"}, {"@type": "Event", "name": "지오 · 팬 사인회", "startDate": "2026-12-22T15:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "더현대 서울", "address": "서울 영등포구 여의대로 108", "geo": {"@type": "GeoCoordinates", "latitude": 37.5259, "longitude": 126.9284}}, "performer": {"@type": "Person", "name": "지오"}, "url": "https://thstjdals09-lang.github.io/influencer-map/gio/#2026-12-22", "endDate": "2026-12-22T18:00+09:00"}, {"@type": "Event", "name": "루나 · 도쿄 크리스마스 팝업", "startDate": "2026-12-24T12:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "시부야", "address": "Shibuya, Tokyo", "geo": {"@type": "GeoCoordinates", "latitude": 35.6595, "longitude": 139.7005}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2026-12-24", "endDate": "2026-12-24T20:00"}, {"@type": "Event", "name": "도윤 · 방콕 야시장 먹방", "startDate": "2026-12-26T18:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "시암", "address": "Siam, Bangkok", "geo": {"@type": "GeoCoordinates", "latitude": 13.746, "longitude": 100.534}}, "performer": {"@type": "Person", "name": "도윤"}, "url": "https://thstjdals09-lang.github.io/influencer-map/doyun/#2026-12-26", "endDate": "2026-12-26T21:00"}, {"@type": "Event", "name": "루나 · 제주 브이로그 촬영", "startDate": "2026-12-28T09:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "성산일출봉", "address": "제주 서귀포시 성산읍", "geo": {"@type": "GeoCoordinates", "latitude": 33.4581, "longitude": 126.9425}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2026-12-28", "endDate": "2026-12-28T16:00+09:00"}, {"@type": "Event", "name": "하린 · 제주 겨울 여행", "startDate": "2026-12-28T10:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "성산일출봉", "address": "제주 서귀포시 성산읍", "geo": {"@type": "GeoCoordinates", "latitude": 33.459, "longitude": 126.941}}, "performer": {"@type": "Person", "name": "하린"}, "url": "https://thstjdals09-lang.github.io/influencer-map/harin/#2026-12-28", "endDate": "2026-12-28T15:00+09:00"}, {"@type": "Event", "name": "모카 · 카운트다운 공연", "startDate": "2026-12-31T22:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "코엑스", "address": "서울 강남구 영동대로 513", "geo": {"@type": "GeoCoordinates", "latitude": 37.5126, "longitude": 127.059}}, "performer": {"@type": "Person", "name": "모카"}, "url": "https://thstjdals09-lang.github.io/influencer-map/moka/#2026-12-31", "endDate": "2026-12-31T24:00+09:00"}, {"@type": "Event", "name": "루나 · 새해 사인회", "startDate": "2027-01-03T15:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "코엑스", "address": "서울 강남구 영동대로 513", "geo": {"@type": "GeoCoordinates", "latitude": 37.5126, "longitude": 127.059}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2027-01-03", "endDate": "2027-01-03T17:00+09:00"}]}</script>
 </head>
 <body>
 <div id="map"></div>
 
 <div id="top">
   <div id="bar">
-    <div id="status"><b id="title"></b><span id="where"></span></div>
-    <button class="fab" id="btnMe" title="내 위치 표시">📍</button>
+    <button id="status" title="자세히 보기"><b id="title"></b><span id="where"></span></button>
     <button class="fab" id="btnPlay" title="이번 달 일정 재생">▶ 재생</button>
   </div>
-  <div id="who">
-    <input id="q" type="search" placeholder="🔍 이름 검색" autocomplete="off">
-    <div id="chips"></div>
-  </div>
+  <div id="chips"></div>
+</div>
+
+<div id="side">
+  <button data-act="me" title="내 위치">📍<small>내 위치</small></button>
+  <button data-act="explore" title="일정·인플루언서 찾기">🔎<small>탐색</small></button>
+  <button data-act="stamps" title="스탬프북">🎫<small>스탬프</small></button>
+  <button data-act="submit" title="일정 제보" hidden>✍️<small>제보</small></button>
 </div>
 
 <div id="bottom">
   <div id="card"></div>
+  <div id="hint" hidden>👇 날짜를 누르면 캐릭터가 행사장으로 이동해요</div>
   <div id="strip">
-    <div id="monthbar"><button id="prevM">‹</button><span id="monthLabel"></span><button id="nextM">›</button></div>
+    <div id="monthbar"><button id="prevM" aria-label="이전 달">‹</button><span id="monthLabel"></span><button id="btnToday">오늘</button><button id="nextM" aria-label="다음 달">›</button></div>
     <div id="days"></div>
   </div>
 </div>
+
+<div id="sheet"><div id="sheetBg"></div><div id="sheetBody"><button id="sheetX" aria-label="닫기">✕</button><div id="sheetContent"></div></div></div>
+<div id="fx"></div>
 <div id="toast"></div>
+
+<noscript><h1>어디가? — 인플루언서 일정 지도</h1><ul><li><a href="luna/">루나 (뷰티) 일정</a></li><li><a href="doyun/">도윤 (먹방) 일정</a></li><li><a href="harin/">하린 (여행) 일정</a></li><li><a href="gio/">지오 (게임) 일정</a></li><li><a href="moka/">모카 (댄스) 일정</a></li></ul><h2>다가오는 일정</h2><ul><li><a href="luna/#2026-12-14">2026-12-14 19:00 – 21:00 — 루나 연말 팬미팅 (홍대입구역 인근 공연장, 서울 마포구 양화로)</a></li><li><a href="doyun/#2026-12-14">2026-12-14 13:00 – 15:00 — 도윤 빵지순례 팬 모임 (대전 은행동, 대전 중구 은행동)</a></li><li><a href="harin/#2026-12-14">2026-12-14 10:00 – 17:00 — 하린 강릉 카페거리 촬영 (안목해변, 강원 강릉시 창해로)</a></li><li><a href="gio/#2026-12-14">2026-12-14 11:00 – 18:00 — 지오 게임쇼 무대 행사 (킨텍스, 경기 고양시 일산서구 킨텍스로)</a></li><li><a href="moka/#2026-12-17">2026-12-17 14:00 – 17:00 — 모카 챌린지 영상 촬영 (인천 송도 센트럴파크, 인천 연수구 컨벤시아대로)</a></li><li><a href="luna/#2026-12-19">2026-12-19 13:00 – 17:00 — 루나 부산 크리에이터 페스티벌 (벡스코, 부산 해운대구 APEC로 55)</a></li><li><a href="doyun/#2026-12-19">2026-12-19 13:00 – 17:00 — 도윤 부산 크리에이터 페스티벌 (벡스코, 부산 해운대구 APEC로 55)</a></li><li><a href="moka/#2026-12-19">2026-12-19 18:00 – 20:00 — 모카 부산 크리에이터 페스티벌 축하 무대 (벡스코, 부산 해운대구 APEC로 55)</a></li><li><a href="harin/#2026-12-20">2026-12-20 14:00 – 16:00 — 하린 여행 토크 콘서트 (대구 동성로, 대구 중구 동성로)</a></li><li><a href="gio/#2026-12-22">2026-12-22 15:00 – 18:00 — 지오 팬 사인회 (더현대 서울, 서울 영등포구 여의대로 108)</a></li><li><a href="luna/#2026-12-24">2026-12-24 12:00 – 20:00 — 루나 도쿄 크리스마스 팝업 (시부야, Shibuya, Tokyo)</a></li><li><a href="doyun/#2026-12-26">2026-12-26 18:00 – 21:00 — 도윤 방콕 야시장 먹방 (시암, Siam, Bangkok)</a></li><li><a href="luna/#2026-12-28">2026-12-28 09:00 – 16:00 — 루나 제주 브이로그 촬영 (성산일출봉, 제주 서귀포시 성산읍)</a></li><li><a href="harin/#2026-12-28">2026-12-28 10:00 – 15:00 — 하린 제주 겨울 여행 (성산일출봉, 제주 서귀포시 성산읍)</a></li><li><a href="moka/#2026-12-31">2026-12-31 22:00 – 24:00 — 모카 카운트다운 공연 (코엑스, 서울 강남구 영동대로 513)</a></li><li><a href="luna/#2027-01-03">2027-01-03 15:00 – 17:00 — 루나 새해 사인회 (코엑스, 서울 강남구 영동대로 513)</a></li></ul></noscript>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
-<script src="chars.js"></script>
-<script src="schedule.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=6a44bd1f"></script>
+<script src="chars.js?v=6a44bd1f"></script>
+<script src="schedule.js?v=6a44bd1f"></script>
+<script src="app.js?v=6a44bd1f"></script>
 </body>
 </html>

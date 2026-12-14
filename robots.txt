@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://thstjdals09-lang.github.io/influencer-map/sitemap.xml

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>루나 일정 지도 — 지금 어디? | 어디가?</title>
+<meta name="description" content="루나(뷰티)의 팬미팅·팝업·행사 일정을 지도에서 확인하고 길찾기까지. 다음 일정: 12/14 연말 팬미팅 (홍대입구역 인근 공연장)">
+<link rel="canonical" href="https://thstjdals09-lang.github.io/influencer-map/luna/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="어디가?">
+<meta property="og:title" content="루나 일정 지도 — 지금 어디? | 어디가?">
+<meta property="og:description" content="루나(뷰티)의 팬미팅·팝업·행사 일정을 지도에서 확인하고 길찾기까지. 다음 일정: 12/14 연말 팬미팅 (홍대입구역 인근 공연장)">
+<meta property="og:url" content="https://thstjdals09-lang.github.io/influencer-map/luna/">
+<meta property="og:image" content="https://thstjdals09-lang.github.io/influencer-map/og/luna.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ff5c8a">
+<meta name="root" content="../">
+<meta name="page-id" content="luna">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="../style.css?v=6a44bd1f">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "어디가?", "url": "https://thstjdals09-lang.github.io/influencer-map/"}, {"@type": "Event", "name": "루나 · 연말 팬미팅", "startDate": "2026-12-14T19:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "홍대입구역 인근 공연장", "address": "서울 마포구 양화로", "geo": {"@type": "GeoCoordinates", "latitude": 37.5563, "longitude": 126.9236}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2026-12-14", "endDate": "2026-12-14T21:00+09:00"}, {"@type": "Event", "name": "루나 · 부산 크리에이터 페스티벌", "startDate": "2026-12-19T13:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "벡스코", "address": "부산 해운대구 APEC로 55", "geo": {"@type": "GeoCoordinates", "latitude": 35.1691, "longitude": 129.136}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2026-12-19", "endDate": "2026-12-19T17:00+09:00"}, {"@type": "Event", "name": "루나 · 도쿄 크리스마스 팝업", "startDate": "2026-12-24T12:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "시부야", "address": "Shibuya, Tokyo", "geo": {"@type": "GeoCoordinates", "latitude": 35.6595, "longitude": 139.7005}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2026-12-24", "endDate": "2026-12-24T20:00"}, {"@type": "Event", "name": "루나 · 제주 브이로그 촬영", "startDate": "2026-12-28T09:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "성산일출봉", "address": "제주 서귀포시 성산읍", "geo": {"@type": "GeoCoordinates", "latitude": 33.4581, "longitude": 126.9425}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2026-12-28", "endDate": "2026-12-28T16:00+09:00"}, {"@type": "Event", "name": "루나 · 새해 사인회", "startDate": "2027-01-03T15:00+09:00", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled", "location": {"@type": "Place", "name": "코엑스", "address": "서울 강남구 영동대로 513", "geo": {"@type": "GeoCoordinates", "latitude": 37.5126, "longitude": 127.059}}, "performer": {"@type": "Person", "name": "루나"}, "url": "https://thstjdals09-lang.github.io/influencer-map/luna/#2027-01-03", "endDate": "2027-01-03T17:00+09:00"}]}</script>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="top">
+  <div id="bar">
+    <button id="status" title="자세히 보기"><b id="title"></b><span id="where"></span></button>
+    <button class="fab" id="btnPlay" title="이번 달 일정 재생">▶ 재생</button>
+  </div>
+  <div id="chips"></div>
+</div>
+
+<div id="side">
+  <button data-act="me" title="내 위치">📍<small>내 위치</small></button>
+  <button data-act="explore" title="일정·인플루언서 찾기">🔎<small>탐색</small></button>
+  <button data-act="stamps" title="스탬프북">🎫<small>스탬프</small></button>
+  <button data-act="submit" title="일정 제보" hidden>✍️<small>제보</small></button>
+</div>
+
+<div id="bottom">
+  <div id="card"></div>
+  <div id="hint" hidden>👇 날짜를 누르면 캐릭터가 행사장으로 이동해요</div>
+  <div id="strip">
+    <div id="monthbar"><button id="prevM" aria-label="이전 달">‹</button><span id="monthLabel"></span><button id="btnToday">오늘</button><button id="nextM" aria-label="다음 달">›</button></div>
+    <div id="days"></div>
+  </div>
+</div>
+
+<div id="sheet"><div id="sheetBg"></div><div id="sheetBody"><button id="sheetX" aria-label="닫기">✕</button><div id="sheetContent"></div></div></div>
+<div id="fx"></div>
+<div id="toast"></div>
+
+<noscript><h1>루나 일정</h1><p>뷰티 크리에이터. 팝업과 팬미팅으로 전국을 돌아다녀요.</p><ul><li><a href="#2026-12-05">2026-12-05 14:00 – 18:00 — 루나 성수 팝업스토어 오픈 (성수동 연무장길, 서울 성동구 연무장길)</a></li><li><a href="#2026-12-09">2026-12-09 10:00 – 15:00 — 루나 예능 프로그램 녹화 (상암 디지털미디어시티, 서울 마포구 상암동)</a></li><li><a href="#2026-12-14">2026-12-14 19:00 – 21:00 — 루나 연말 팬미팅 (홍대입구역 인근 공연장, 서울 마포구 양화로)</a></li><li><a href="#2026-12-19">2026-12-19 13:00 – 17:00 — 루나 부산 크리에이터 페스티벌 (벡스코, 부산 해운대구 APEC로 55)</a></li><li><a href="#2026-12-24">2026-12-24 12:00 – 20:00 — 루나 도쿄 크리스마스 팝업 (시부야, Shibuya, Tokyo)</a></li><li><a href="#2026-12-28">2026-12-28 09:00 – 16:00 — 루나 제주 브이로그 촬영 (성산일출봉, 제주 서귀포시 성산읍)</a></li><li><a href="#2027-01-03">2027-01-03 15:00 – 17:00 — 루나 새해 사인회 (코엑스, 서울 강남구 영동대로 513)</a></li></ul><p><a href="../">전체 인플루언서 일정 지도</a></p></noscript>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="../config.js?v=6a44bd1f"></script>
+<script src="../chars.js?v=6a44bd1f"></script>
+<script src="../schedule.js?v=6a44bd1f"></script>
+<script src="../app.js?v=6a44bd1f"></script>
+</body>
+</html>
