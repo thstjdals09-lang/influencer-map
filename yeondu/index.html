@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연두 일정·출연 기록 | 홀인위키</title>
+<meta name="description" content="연두의 홀덤펍 초청 토너먼트 일정·포스터·대회 정보를 지도에서 확인하세요. 최근 출연: 12/13 연두 초청 KO 바운티 토너먼트 (유레카 포커클럽)">
+<link rel="canonical" href="https://thstjdals09-lang.github.io/influencer-map/yeondu/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="홀인위키">
+<meta property="og:title" content="연두 일정·출연 기록 | 홀인위키">
+<meta property="og:description" content="연두의 홀덤펍 초청 토너먼트 일정·포스터·대회 정보를 지도에서 확인하세요. 최근 출연: 12/13 연두 초청 KO 바운티 토너먼트 (유레카 포커클럽)">
+<meta property="og:url" content="https://thstjdals09-lang.github.io/influencer-map/yeondu/">
+<meta property="og:image" content="https://thstjdals09-lang.github.io/influencer-map/og/yeondu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#7a4bd6">
+<meta name="root" content="../">
+<meta name="page-id" content="yeondu">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="../style.css?v=24d5436c">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "홀인위키", "url": "https://thstjdals09-lang.github.io/influencer-map/"}]}</script>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="top">
+  <div id="bar">
+    <button id="status" title="자세히 보기"><b id="title"></b><span id="where"></span></button>
+    <button class="fab" id="btnPlay" title="이번 달 일정 재생">▶ 재생</button>
+  </div>
+  <div id="chips"></div>
+</div>
+
+<div id="side">
+  <button data-act="me" title="내 위치">📍<small>내 위치</small></button>
+  <button data-act="explore" title="일정·인플루언서 찾기">🔎<small>탐색</small></button>
+  <button data-act="stamps" title="스탬프북">🎫<small>스탬프</small></button>
+  <button data-act="submit" title="일정 제보" hidden>✍️<small>제보</small></button>
+</div>
+
+<div id="bottom">
+  <div id="card"></div>
+  <div id="hint" hidden>👇 날짜를 누르면 캐릭터가 행사장으로 이동해요</div>
+  <div id="strip">
+    <div id="monthbar"><button id="prevM" aria-label="이전 달">‹</button><span id="monthLabel"></span><button id="btnToday">오늘</button><button id="nextM" aria-label="다음 달">›</button></div>
+    <div id="days"></div>
+  </div>
+</div>
+
+<div id="sheet"><div id="sheetBg"></div><div id="sheetBody"><button id="sheetX" aria-label="닫기">✕</button><div id="sheetContent"></div></div></div>
+<div id="fx"></div>
+<div id="toast"></div>
+
+<noscript><h1>연두 일정·출연 기록</h1><p>S.ENT 소속 레이싱모델. 스페셜 게스트와 KO 바운티 초청전으로 만날 수 있어요.</p><ul><li><a href="#2026-12-10">2026-12-10 19:00 — 연두 RUNNER ONE 11억 메인 시트권 새틀라이트 (러너펍 상봉점, 서울 중랑구 봉우재로33길 58 2층)</a></li><li><a href="#2026-12-13">2026-12-13 15:00 — 연두 연두 초청 KO 바운티 토너먼트 (유레카 포커클럽, 서울 구로구 디지털로32나길 34 4층)</a></li></ul><p><a href="../">홀인위키 — 홀덤 인플루언서 일정 지도</a></p></noscript>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="../config.js?v=24d5436c"></script>
+<script src="../chars.js?v=24d5436c"></script>
+<script src="../schedule.js?v=24d5436c"></script>
+<script src="../app.js?v=24d5436c"></script>
+</body>
+</html>

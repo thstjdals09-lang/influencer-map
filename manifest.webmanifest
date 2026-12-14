@@ -1,12 +1,12 @@
 {
-  "name": "어디가? — 인플루언서 일정 지도",
-  "short_name": "어디가?",
-  "description": "인플루언서가 오늘 어디에 있는지 지도에서 확인하고 길찾기까지.",
+  "name": "홀인위키 — 홀덤 인플루언서 일정 지도",
+  "short_name": "홀인위키",
+  "description": "홀덤 인플루언서가 오늘 어느 펍에 가는지 지도에서 확인하세요.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fff5f8",
-  "theme_color": "#ff5c8a",
+  "background_color": "#f6f1ff",
+  "theme_color": "#7a4bd6",
   "lang": "ko",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

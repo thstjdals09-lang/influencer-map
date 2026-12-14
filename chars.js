@@ -1,5 +1,6 @@
 // SD 캐릭터 일러스트 (SVG로 직접 그림)
-// look: { hair: 머리색, style: long|short|twin|bun|pony, skin: 피부색, acc: bow|chef|cap|headset|star }
+// look: { hair: 머리색, style: long|short|twin|bun|pony, skin: 피부색, mask: 마스크 색(선택),
+//         acc: bow|chef|cap|headset|star|helmet|cat|horn|crown }
 // state: idle(행사장 도착, 손 흔들기) | rest(쉬는 날) | walk | taxi | train | plane
 (() => {
   const DEF = { hair: '#5a3d2b', style: 'short', skin: '#ffe1cf', acc: '' };
@@ -21,6 +22,12 @@
       case 'cap': return `<path d="M13 22 Q13 5 32 5 Q51 5 51 22 Z" fill="${outfit}"/><rect x="10.5" y="19.5" width="43" height="5.5" rx="2.7" fill="#fff"/><circle cx="32" cy="13" r="3.2" fill="#ffd84d"/>`;
       case 'headset': return `<path d="M12 30 Q12 6 32 6 Q52 6 52 30" fill="none" stroke="#2b2b3a" stroke-width="3.5"/><rect x="7.5" y="26" width="7.5" height="13" rx="3.7" fill="#2b2b3a"/><rect x="49" y="26" width="7.5" height="13" rx="3.7" fill="#2b2b3a"/><path d="M11.5 39 Q13 47 23 45.5" fill="none" stroke="#2b2b3a" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="45.3" r="2" fill="#2b2b3a"/>`;
       case 'star': return `<path d="M20 9 l1.8 3.7 4 .6 -2.9 2.8 .7 4 -3.6 -1.9 -3.6 1.9 .7 -4 -2.9 -2.8 4 -.6z" fill="#ffd84d" stroke="#f0b400" stroke-width=".6"/>`;
+    }
+    switch (acc) {
+      case 'helmet': return `<path d="M12 22 Q12 3 32 3 Q52 3 52 22 Z" fill="#f6f6f6" stroke="#cfd3dc" stroke-width="1"/><rect x="29" y="3" width="6" height="17" rx="2" fill="#e3e6ee"/><rect x="8.5" y="20" width="47" height="5.5" rx="2.7" fill="#f6f6f6" stroke="#cfd3dc" stroke-width="1"/>`;
+      case 'cat': return `<path d="M13 15 L15 -3 L28 8 Z" fill="#fff" stroke="#f3c6d8" stroke-width="1"/><path d="M17 10 L18 2 L24 8 Z" fill="#ffb3cf"/><path d="M51 15 L49 -3 L36 8 Z" fill="#fff" stroke="#f3c6d8" stroke-width="1"/><path d="M47 10 L46 2 L40 8 Z" fill="#ffb3cf"/>`;
+      case 'horn': return `<path d="M18 13 Q11 4 16 -4 Q22 2 26 9 Z" fill="#e5484d"/><path d="M46 13 Q53 4 48 -4 Q42 2 38 9 Z" fill="#e5484d"/>`;
+      case 'crown': return `<path d="M22 10 L20 -2 L27 4 L32 -4 L37 4 L44 -2 L42 10 Z" fill="#ffd84d" stroke="#f0b400" stroke-width=".8"/>`;
     }
     return '';
   }
@@ -74,7 +81,7 @@
       (headOnly ? '' : body(state, k.skin, outfit)) +
       `<circle cx="32" cy="30" r="19" fill="${k.skin}"/>
        <path d="M13.2 31 Q12 11 32 10.5 Q52 11 50.8 31 Q47 22 39 20.5 Q33 25 25 21 Q17 23 13.2 31Z" fill="${k.hair}"/>` +
-      faceParts(state) + accessory(k.acc, outfit);
+      faceParts(state) + (k.mask ? `<path d="M16.5 36.5 Q32 31 47.5 36.5 Q47 46.5 32 49.2 Q17 46.5 16.5 36.5Z" fill="${k.mask}"/>` : '') + accessory(k.acc, outfit);
     return headOnly
       ? `<svg xmlns="http://www.w3.org/2000/svg" class="ch" viewBox="6 -5 52 56" style="overflow:visible" aria-hidden="true">${head}</svg>`
       : `<svg xmlns="http://www.w3.org/2000/svg" class="ch st-${state}" viewBox="0 0 64 80" width="64" height="80" style="overflow:visible" aria-hidden="true">${head}</svg>`;

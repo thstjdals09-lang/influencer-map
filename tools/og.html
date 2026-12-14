@@ -13,12 +13,12 @@
   .ev { display: flex; align-items: center; gap: 16px; margin-top: 18px; font-size: 30px; font-weight: 700; white-space: nowrap; overflow: hidden; }
   .ev i { font-style: normal; flex: 0 0 auto; color: #fff; border-radius: 16px; padding: 6px 14px; font-size: 26px; }
   .ev span { overflow: hidden; text-overflow: ellipsis; }
-  .all { width: 1200px; height: 630px; padding: 46px 60px; text-align: center; background: linear-gradient(135deg, #ff5c8a, #ffd9a8); }
+  .all { width: 1200px; height: 630px; padding: 46px 60px; text-align: center; background: linear-gradient(135deg, #7a4bd6, #ff8fb8); }
   .all .panel { background: #fff; border-radius: 40px; padding: 30px 30px 20px; height: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.15); }
   .all h1 { font-size: 72px; margin: 4px 0; }
   .all p { font-size: 32px; margin: 0 0 6px; color: #555a70; font-weight: 600; }
   .all .row svg { width: 180px; height: 225px; overflow: visible; margin: 0 6px; }
-  .icon { display: grid; place-items: center; background: linear-gradient(135deg, #ff5c8a, #ffb08a); }
+  .icon { display: grid; place-items: center; background: linear-gradient(135deg, #7a4bd6, #ff8fb8); }
   .icon svg { width: 74%; height: 74%; overflow: visible; }
 </style></head>
 <body>
@@ -33,14 +33,14 @@
     const n = +q.get('icon');
     document.body.innerHTML = `<div class="icon" style="width:${n}px;height:${n}px">${headSVG(INFLUENCERS[0])}</div>`;
   } else if (f) {
-    const evs = f.events.filter(e => e.date >= today).slice(0, 3);
+    const up = f.events.filter(e => e.date >= today).slice(0, 3), evs = up.length ? up : f.events.slice(-3).reverse();
     document.body.innerHTML = `<div class="og" style="background:linear-gradient(135deg, ${f.color}, #ffd9a8)">
       <div class="pic">${charSVG(f, 'idle')}</div>
-      <div class="panel"><div class="brand" style="color:${f.color}">어디가? 🗺️ 일정 지도</div><h1>${esc(f.name)}는 지금 어디?</h1><div class="cat" style="color:${f.color}">${esc(f.category)}</div>
+      <div class="panel"><div class="brand" style="color:${f.color}">홀인위키 🃏 홀덤 인플루언서 일정</div><h1 style="font-size:${f.name.length > 5 ? 54 : 68}px">${esc(f.name)} · 지금 어디?</h1><div class="cat" style="color:${f.color}">${esc(f.category)}</div>
       ${evs.map(e => `<div class="ev"><i style="background:${f.color}">${md(e.date)}</i><span>${esc(e.title)} · ${esc(e.place)}</span></div>`).join('')}</div></div>`;
   } else {
-    document.body.innerHTML = `<div class="all"><div class="panel"><p>인플루언서 일정 지도</p><h1>오늘 누가 어디에? 🗺️</h1>
-      <p>날짜를 누르면 캐릭터가 행사장으로 이동해요</p><div class="row">${INFLUENCERS.slice(0, 5).map(x => charSVG(x, 'idle')).join('')}</div></div></div>`;
+    document.body.innerHTML = `<div class="all"><div class="panel"><p>홀덤 인플루언서 일정 지도</p><h1>홀인위키 🃏</h1>
+      <p>오늘 누가 어느 펍에? 날짜를 누르면 캐릭터가 이동해요</p><div class="row">${INFLUENCERS.slice(0, 5).map(x => charSVG(x, 'idle')).join('')}</div></div></div>`;
   }
 </script>
 </body></html>

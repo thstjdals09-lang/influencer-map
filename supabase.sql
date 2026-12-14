@@ -1,4 +1,4 @@
--- "어디가?" 백엔드: 숫자 카운터(조회·응원·갈게요)와 일정 제보함
+-- 홀인위키 백엔드: 숫자 카운터(조회·응원·갈게요)와 일정 제보함
 -- Supabase 프로젝트에 한 번 적용한 뒤 config.js 에 URL 과 공개 키를 넣으면 됩니다.
 
 create table if not exists public.counters (

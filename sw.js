@@ -1,5 +1,5 @@
 // 서비스 워커: 항상 최신을 먼저 받아오고, 오프라인일 때만 저장해 둔 화면을 보여준다.
-const CACHE = 'eodiga-v1';
+const CACHE = 'holinwiki-v1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

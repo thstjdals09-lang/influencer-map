@@ -22,6 +22,10 @@
     shoot:    { icon: '🎬', label: '촬영' },
     festival: { icon: '🎤', label: '공연·행사' },
     travel:   { icon: '📸', label: '여행·브이로그' },
+    tourney:   { icon: '🃏', label: '토너먼트' },
+    satellite: { icon: '🎟️', label: '새틀라이트' },
+    bounty:    { icon: '🎯', label: '바운티' },
+    team:      { icon: '⚔️', label: '팀전' },
   };
   const modeFor = km => km < 3 ? { k: 'walk', t: '걸어가는 중' }
     : km < 60 ? { k: 'taxi', t: '택시 타고 이동 중' }
@@ -43,6 +47,8 @@
   const HTTP = location.protocol.startsWith('http');
   const SITE_PATH = new URL(ROOT || './', location.href).pathname.replace(/index\.html$/, '');
   const SITE = HTTP ? location.origin + SITE_PATH : CFG.SITE_URL;
+  const BASE = new URL(ROOT || './', location.href).href;
+  const asset = p => new URL(p, BASE).href;
   const pageUrl = (id, date) => SITE + (id ? id + '/' : '') + (date ? '#' + date : '');
   // 주소가 /아이디/ 로 바뀌어도 아이콘·매니페스트 경로가 틀어지지 않게 절대 경로로 고정
   document.querySelectorAll('link[rel=icon], link[rel=apple-touch-icon], link[rel=manifest]').forEach(l => { l.href = l.href; });
@@ -81,7 +87,7 @@
   // ---------- 시간·D-day ----------
   function times(e) {
     const m = [...String(e.time || '').matchAll(/(\d{1,2}):(\d{2})/g)].map(x => +x[1] * 60 + +x[2]);
-    return { s: m[0] ?? 0, e: m[1] ?? (m[0] != null ? m[0] + 120 : 1440) };
+    return { s: m[0] ?? 0, e: m[1] ?? (m[0] != null ? Math.min(m[0] + 300, 1439) : 1440) };
   }
   function status(e) {
     if (e.date < TODAY) return { k: 'past', t: '종료' };
@@ -169,7 +175,7 @@
   // ---------- 날짜 이동 ----------
   function syncUrl() {
     const f = focusId && byId[focusId];
-    document.title = f ? `${f.name} 일정 지도 | 어디가?` : '어디가? — 인플루언서 일정 지도';
+    document.title = f ? `${f.name} 일정 · 홀인위키` : '홀인위키 — 홀덤 인플루언서 일정 지도';
     try {
       history.replaceState(null, '', HTTP ? SITE_PATH + (focusId ? focusId + '/' : '') + '#' + selDate : '#' + (focusId || 'all') + '/' + selDate);
     } catch (e) { /* 주소를 못 바꾸는 환경이면 그대로 둔다 */ }
@@ -256,7 +262,7 @@
     focusId = id || null;
     if (date) selDate = date;
     const f = focusId && byId[focusId];
-    $('#title').textContent = f ? `${f.name}는 지금 어디?` : onlyFollow ? '내 팔로우는 어디에?' : '오늘 누가 어디에?';
+    $('#title').textContent = f ? `${f.name} · 지금 어디?` : onlyFollow ? '내 팔로우는 어디에?' : '홀인위키 · 오늘 누가 어디에?';
     renderChips();
     pins.clearLayers();
     if (f) {
@@ -297,12 +303,13 @@
   }
 
   // ---------- 길찾기 ----------
-  const kakaoUrl = ev => 'https://map.kakao.com/link/' +
+  // q(검색어)가 있는 행사는 좌표 대신 주소·상호 검색으로 연다 (좌표가 건물 단위로 정확하지 않을 수 있어서)
+  const kakaoUrl = ev => ev.q ? 'https://map.kakao.com/link/search/' + enc(ev.q) : 'https://map.kakao.com/link/' +
     (me ? `from/${enc('내 위치')},${me.lat},${me.lng}/` : '') + `to/${enc(ev.place)},${ev.lat},${ev.lng}`;
-  const naverWebUrl = ev => 'https://map.naver.com/index.nhn?' +
+  const naverWebUrl = ev => ev.q ? 'https://map.naver.com/p/search/' + enc(ev.q) : 'https://map.naver.com/index.nhn?' +
     (me ? `slng=${me.lng}&slat=${me.lat}&stext=${enc('내 위치')}&` : '') +
     `elng=${ev.lng}&elat=${ev.lat}&etext=${enc(ev.place)}&menu=route&pathType=1`;
-  const naverAppUrl = ev => 'nmap://route/car?' +
+  const naverAppUrl = ev => ev.q ? `nmap://search?query=${enc(ev.q)}&appname=${enc(location.hostname || 'influencer-map')}` : 'nmap://route/car?' +
     (me ? `slat=${me.lat}&slng=${me.lng}&sname=${enc('내 위치')}&` : '') +
     `dlat=${ev.lat}&dlng=${ev.lng}&dname=${enc(ev.place)}&appname=${enc(location.hostname || 'influencer-map')}`;
   const googleUrl = ev => `https://www.google.com/maps/dir/?api=1&destination=${ev.lat},${ev.lng}` +
@@ -326,7 +333,7 @@
   }
   async function share(text, url) {
     try {
-      if (navigator.share) await navigator.share({ title: '어디가?', text, url });
+      if (navigator.share) await navigator.share({ title: '홀인위키', text, url });
       else { await navigator.clipboard.writeText(url); toast('링크를 복사했어요.'); }
     } catch (e) { /* 사용자가 공유를 취소함 */ }
   }
@@ -369,31 +376,40 @@
             const e = f.byDate[selDate], n = goN(f, e);
             return `<button class="row" data-act="focus" data-id="${f.id}" style="--c:${f.color}">${face(f)}<div class="tx"><b>${esc(f.name)} · ${esc(e.title)}</b><span>${esc(e.time)} · ${esc(e.place)}</span></div><div class="r">${ddHtml(e)}${n ? `<span>🙋 ${n}</span>` : ''}</div></button>`;
           }).join('')
-        : `<h2>🗓 ${md(selDate)}</h2><div class="meta">이 날은 ${onlyFollow ? '팔로우한 인플루언서의 ' : ''}일정이 없어요.</div><div class="btns"><button data-act="explore">📋 다가오는 일정 보기</button></div>`;
+        : (() => {
+            const dates = [...new Set(pool().flatMap(f => f.events.map(e => e.date)))].sort();
+            const next = dates.find(d => d > selDate), prev = dates.filter(d => d < selDate).pop();
+            return `<h2>🗓 ${md(selDate)}</h2><div class="meta">이 날은 ${onlyFollow ? '팔로우한 인플루언서의 ' : ''}등록된 일정이 없어요.</div><div class="btns">
+              ${prev ? `<button data-act="go" data-date="${prev}">← ${md(prev)} 지난 일정</button>` : ''}${next ? `<button class="pri" data-act="go" data-date="${next}">${md(next)} 다음 일정 →</button>` : ''}
+              <button data-act="explore">📋 전체 일정</button></div>`;
+          })();
     } else {
       const f = byId[focusId], ev = f.byDate[selDate];
       const by = `<button class="by" data-act="profile" style="color:${f.color}">${face(f)}<span>${esc(f.name)} · ${esc(f.category)} ›</span><span class="sp"></span>${ev ? ddHtml(ev) : ''}</button>`;
       if (!ev) {
-        const next = f.events.find(e => e.date > selDate);
-        card.innerHTML = `${by}<h2>💤 쉬는 날</h2><div class="meta">${md(selDate)}에는 일정이 없어요.${next ? ` 다음 일정은 ${md(next.date)} ${esc(next.title)}` : ''}</div>
-          <div class="btns">${next ? `<button class="pri" data-act="go" data-date="${next.date}">다음 일정 보기 →</button>` : ''}<button data-act="follow" class="${follows.has(f.id) ? 'on' : ''}">${follows.has(f.id) ? '★ 팔로우 중' : '☆ 팔로우'}</button></div>`;
+        const next = f.events.find(e => e.date > selDate), prev = f.events.filter(e => e.date < selDate).pop();
+        card.innerHTML = `${by}<h2>💤 쉬는 날</h2><div class="meta">${md(selDate)}에는 일정이 없어요.${next ? ` 다음 일정은 ${md(next.date)} ${esc(next.title)}` : prev ? ` 최근 출연은 ${md(prev.date)} ${esc(prev.title)}` : ''}</div>
+          <div class="btns">${prev ? `<button data-act="go" data-date="${prev.date}">← 지난 출연</button>` : ''}${next ? `<button class="pri" data-act="go" data-date="${next.date}">다음 일정 →</button>` : ''}<button data-act="follow" class="${follows.has(f.id) ? 'on' : ''}">${follows.has(f.id) ? '★ 팔로우 중' : '☆ 팔로우'}</button></div>`;
       } else {
         const t = TYPES[ev.type], n = goN(f, ev), mine = going.has(evKey(f, ev)), st = status(ev);
         let nav;
         if (ev.country === 'KR') {
-          nav = `<a class="kakao" href="${esc(kakaoUrl(ev))}" target="_blank" rel="noopener">카카오맵 길찾기</a><button class="naver" data-act="naver">네이버 길찾기</button>` +
+          nav = `<a class="kakao" href="${esc(kakaoUrl(ev))}" target="_blank" rel="noopener">${ev.q ? '카카오맵에서 열기' : '카카오맵 길찾기'}</a><button class="naver" data-act="naver">${ev.q ? '네이버 지도에서 열기' : '네이버 길찾기'}</button>` +
             (CFG.KAKAO_JS_KEY && isMobile ? '<button class="kakao" data-act="kakaonavi">카카오내비</button>' : '');
         } else {
           nav = `<a class="google" href="${esc(googleUrl(ev))}" target="_blank" rel="noopener">구글 지도 길찾기</a>`;
         }
         if (ev.link) nav += `<a href="${esc(ev.link)}" target="_blank" rel="noopener">행사 정보</a>`;
-        card.innerHTML = `${by}<h2>${t.icon} ${esc(ev.title)}</h2>
-          <div class="meta">🗓 ${esc(ev.date)} · ${esc(ev.time)}<br>📌 ${esc(ev.place)} <span style="color:#9aa0b8">(${esc(ev.address)})</span></div>
+        card.innerHTML = `${by}<div class="evhead">
+            ${ev.poster ? `<button class="poster" data-act="poster" aria-label="포스터 크게 보기"><img src="${esc(asset(ev.poster))}" alt="" loading="lazy"></button>` : ''}
+            <div class="tx"><h2>${t.icon} ${esc(ev.title)}</h2>${ev.gtd ? `<span class="gtd">${esc(ev.gtd)}</span>` : ''}
+            <div class="meta">🗓 ${esc(ev.date)} · ${esc(ev.time)}<br>📌 ${esc(ev.place)} <span style="color:#9aa0b8">(${esc(ev.address)}${ev.approx ? ' · 지도 위치는 대략' : ''})</span>${ev.with ? `<br>👥 함께: ${esc(ev.with.join(', '))}` : ''}</div></div></div>
+          ${ev.info ? `<div class="info">${ev.info.slice(0, 4).map(([k, v]) => `<b>${esc(k)}</b><span>${esc(v)}</span>`).join('')}</div><button class="more" data-act="poster">대회 정보·포스터 전체 보기 ›</button>` : ''}
           ${me ? `<div class="dist">📍 내 위치에서 직선거리 ${fmtKm(km(me, ev))}</div>` : ''}
           ${n ? `<div class="goline">🙋 ${n}명이 간대요${mine ? ' (나 포함)' : ''}</div>` : ''}
           <div class="btns">${nav}</div>
           <div class="btns sm">${st.k !== 'past' ? `<button data-act="going" class="${mine ? 'on' : ''}">${mine ? '✅ 갈게요!' : '🙋 나도 갈게요'}</button>` : ''}
-            ${ev.date === TODAY ? '<button data-act="stamp">🎫 도착 인증</button>' : ''}
+            ${ev.date === TODAY && !ev.approx ? '<button data-act="stamp">🎫 도착 인증</button>' : ''}
             <button data-act="cal">📅 캘린더</button><button data-act="share">🔗 공유</button></div>`;
       }
     }
@@ -413,6 +429,7 @@
     else if (act === 'cal') openCalendar(f, ev);
     else if (act === 'share') share(`${f.name} · ${md(ev.date)} ${ev.title} @ ${ev.place}`, pageUrl(f.id, ev.date));
     else if (act === 'stamp') tryStamp(f, ev);
+    else if (act === 'poster') openPoster(f, ev);
     else if (act === 'going') {
       const k = evKey(f, ev), on = !going.has(k);
       on ? going.add(k) : going.delete(k);
@@ -440,6 +457,15 @@
   });
   $('#sheetContent').addEventListener('input', e => { if (sheetAct && e.target.dataset.input) sheetAct('input:' + e.target.dataset.input, e.target, e); });
 
+  // ---------- 포스터·대회 정보 ----------
+  function openPoster(f, ev) {
+    openSheet(`<h2>${TYPES[ev.type].icon} ${esc(ev.title)}</h2>
+      <div class="meta">${esc(f.name)}${ev.with ? ', ' + esc(ev.with.join(', ')) : ''} · ${esc(ev.date)} ${esc(ev.time)} · ${esc(ev.place)}</div>
+      ${ev.info ? `<div class="info full">${ev.info.map(([k, v]) => `<b>${esc(k)}</b><span>${esc(v)}</span>`).join('')}</div>` : ''}
+      ${ev.poster ? `<img class="posterfull" src="${esc(asset(ev.poster))}" alt="${esc(ev.title)} 포스터">` : ''}
+      <div class="meta" style="font-size:12px;margin-top:8px">대회 정보는 주최 측 포스터를 옮긴 것으로, 변경될 수 있어요. 참가 전 매장 공지를 확인하세요.</div>`);
+  }
+
   // ---------- 프로필 ----------
   function monthKm(f, prefix) {
     let p = f.base, sum = 0;
@@ -448,21 +474,23 @@
   }
   function openProfile(f) {
     const prefix = selDate.slice(0, 7), mon = +prefix.slice(5);
-    const up = f.events.filter(e => e.date >= TODAY), cnt = f.events.filter(e => e.date.startsWith(prefix)).length;
+    const up = f.events.filter(e => e.date >= TODAY), past = f.events.filter(e => e.date < TODAY).reverse();
+    const evRow = e => `<button class="row" data-act="ev" data-date="${e.date}" style="--c:${f.color}"><div class="tx"><b>${TYPES[e.type].icon} ${esc(e.title)}</b><span>${md(e.date)} ${esc(e.time)} · ${esc(e.place)}</span></div><div class="r">${ddHtml(e)}</div></button>`;
     const links = Object.entries(f.links || {}).filter(([, v]) => v).map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)}</a>`).join('');
     const render = () => openSheet(`<div class="prof">
         <div class="big">${f.photo ? `<img src="${esc(f.photo)}" alt="" style="width:120px;height:120px;border-radius:50%">` : window.charSVG(f, 'idle')}</div>
         <h2>${esc(f.name)}</h2><p style="color:${f.color};font-weight:700">${esc(f.category)}</p><p>${esc(f.bio || '')}</p>
         ${links ? `<div class="sns">${links}</div>` : ''}
-        <div class="stats"><div><b>${cnt}건</b>${mon}월 행사</div><div><b>${fmtKm(monthKm(f, prefix))}</b>${mon}월 이동거리</div>
-          ${API ? `<div><b>${(counts['cheer:' + f.id] || 0).toLocaleString()}</b>응원 💖</div>` : `<div><b>${up.length}건</b>다가오는 일정</div>`}</div>
+        <div class="stats"><div><b>${f.events.length}회</b>총 출연</div><div><b>${new Set(f.events.map(e => e.place)).size}곳</b>방문한 펍</div><div><b>${fmtKm(monthKm(f, prefix))}</b>${mon}월 이동거리</div>
+          ${API ? `<div><b>${(counts['cheer:' + f.id] || 0).toLocaleString()}</b>응원 💖</div>` : ''}</div>
         <div class="btns"><button data-act="follow" class="${follows.has(f.id) ? 'on' : 'pri'}">${follows.has(f.id) ? '★ 팔로우 중' : '☆ 팔로우'}</button><button data-act="image">🖼 일정 이미지</button><button data-act="share">🔗 공유</button></div>
         ${HTTP ? `<div class="btns"><a href="webcal://${location.host}${SITE_PATH}ics/${f.id}.ics">🔔 캘린더 구독 (일정 자동 업데이트)</a></div>` : ''}
         <div class="sub">다가오는 일정</div>
-        ${up.length ? up.map(e => `<button class="row" data-act="ev" data-date="${e.date}" style="--c:${f.color}"><div class="tx"><b>${TYPES[e.type].icon} ${esc(e.title)}</b><span>${md(e.date)} ${esc(e.time)} · ${esc(e.place)}</span></div><div class="r">${ddHtml(e)}</div></button>`).join('') : '<div class="empty">예정된 일정이 아직 없어요.</div>'}
+        ${up.length ? up.map(evRow).join('') : '<div class="empty" style="padding:12px">예정된 일정이 아직 없어요.</div>'}
+        ${past.length ? `<div class="sub">지난 출연 기록</div>${past.map(evRow).join('')}` : ''}
       </div>`, (act, b) => {
         if (act === 'follow') { toggleFollow(f.id); render(); if (focusId === f.id) renderCard(); }
-        else if (act === 'share') share(`${f.name}는 지금 어디? 일정을 지도에서 확인해요`, pageUrl(f.id));
+        else if (act === 'share') share(`${f.name} 일정을 지도에서 확인해요 · 홀인위키`, pageUrl(f.id));
         else if (act === 'image') storyImage(f, prefix);
         else if (act === 'ev') { closeSheet(); stopPlay(); onlyFollow = false; setFocus(f.id, b.dataset.date); }
       });
@@ -501,7 +529,7 @@
         x.fillStyle = '#6b7088'; x.font = `500 30px ${FONT}`; x.fillText(fit(`${e.time} · ${e.place}`, W - 330), 220, y + 70);
       });
       if (!evs.length) { x.textAlign = 'center'; x.fillStyle = '#8a8fa6'; x.font = `600 38px ${FONT}`; x.fillText('이번 달은 쉬어가요 💤', W / 2, 980); }
-      x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = `800 44px ${FONT}`; x.fillText('어디가? 🗺️ 지도에서 따라가기', W / 2, H - 100);
+      x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = `800 44px ${FONT}`; x.fillText('홀인위키 🃏 지도에서 따라가기', W / 2, H - 100);
       x.font = `500 30px ${FONT}`; x.fillText(pageUrl(f.id).replace(/^https?:\/\//, ''), W / 2, H - 50);
       const blob = await new Promise(res => c.toBlob(res, 'image/png'));
       const file = new File([blob], `${f.id}-${prefix}.png`, { type: 'image/png' });
@@ -533,19 +561,34 @@
   }
 
   // ---------- 탐색 ----------
-  const ex = { tab: 'events', sort: 'date', q: '', cat: '' };
+  const ex = { tab: 'events', sort: 'date', q: '', cat: '', when: 'up', pub: '' };
   function openExplore(tab) {
-    if (tab) ex.tab = tab;
+    if (tab) { ex.tab = tab; ex.pub = ''; }
+    if (!INFS.some(f => f.events.some(e => e.date >= TODAY))) ex.when = ex.when || 'past';
     const cats = [...new Set(INFS.map(f => f.category))];
     const render = keep => {
       let body;
       if (ex.tab === 'events') {
-        let list = INFS.filter(f => !ex.cat || f.category === ex.cat).flatMap(f => f.events.filter(e => e.date >= TODAY).map(e => ({ f, e })));
+        let list = INFS.filter(f => !ex.cat || f.category === ex.cat).flatMap(f => f.events.filter(e => ex.pub ? e.place === ex.pub : ex.when === 'up' ? e.date >= TODAY : e.date < TODAY).map(e => ({ f, e })));
         if (ex.follow) list = list.filter(x => follows.has(x.f.id));
-        list.sort(ex.sort === 'near' && me ? (a, b) => km(me, a.e) - km(me, b.e) : (a, b) => a.e.date.localeCompare(b.e.date));
-        body = `<div class="pills"><button data-act="sort" data-v="date" class="${ex.sort === 'date' ? 'on' : ''}">날짜순</button><button data-act="sort" data-v="near" class="${ex.sort === 'near' ? 'on' : ''}">📍 가까운순</button><button data-act="onlyfollow" class="${ex.follow ? 'on' : ''}">★ 팔로우만</button></div>` +
+        const dir = ex.when === 'up' && !ex.pub ? 1 : -1;
+        list.sort(ex.sort === 'near' && me ? (a, b) => km(me, a.e) - km(me, b.e) : (a, b) => dir * a.e.date.localeCompare(b.e.date));
+        body = (ex.pub ? `<div class="pills"><button class="on" data-act="pubclear">🏠 ${esc(ex.pub)} ✕</button></div>`
+          : `<div class="pills"><button data-act="when" data-v="up" class="${ex.when === 'up' ? 'on' : ''}">다가오는</button><button data-act="when" data-v="past" class="${ex.when === 'past' ? 'on' : ''}">지난 일정</button></div>`) +
+          `<div class="pills"><button data-act="sort" data-v="date" class="${ex.sort === 'date' ? 'on' : ''}">날짜순</button><button data-act="sort" data-v="near" class="${ex.sort === 'near' ? 'on' : ''}">📍 가까운순</button><button data-act="onlyfollow" class="${ex.follow ? 'on' : ''}">★ 팔로우만</button></div>` +
           (list.length ? list.slice(0, 60).map(({ f, e }) => `<button class="row" data-act="ev" data-id="${f.id}" data-date="${e.date}" style="--c:${f.color}">${face(f)}<div class="tx"><b>${esc(f.name)} · ${esc(e.title)}</b><span>${md(e.date)} ${esc(e.time)} · ${esc(e.place)}</span></div><div class="r">${ddHtml(e)}${me ? `<span>${fmtKm(km(me, e))}</span>` : ''}</div></button>`).join('')
-            : '<div class="empty">조건에 맞는 일정이 없어요.</div>');
+            : `<div class="empty">${ex.when === 'up' && !ex.pub ? '예정된 일정이 아직 없어요.<br>‘지난 일정’에서 출연 기록을 볼 수 있어요.' : '조건에 맞는 일정이 없어요.'}</div>`);
+      } else if (ex.tab === 'pubs') {
+        const pubs = new Map();
+        INFS.forEach(f => f.events.forEach(e => {
+          const p = pubs.get(e.place) || { name: e.place, address: e.address, who: new Set(), dates: new Set(), last: '' };
+          p.who.add(f.name); p.dates.add(e.date + e.title); if (e.date > p.last) p.last = e.date;
+          pubs.set(e.place, p);
+        }));
+        const q = ex.q.trim().toLowerCase();
+        const list = [...pubs.values()].filter(p => !q || p.name.toLowerCase().includes(q) || p.address.toLowerCase().includes(q)).sort((a, b) => b.dates.size - a.dates.size || b.last.localeCompare(a.last));
+        body = list.length ? list.map(p => `<button class="row" data-act="pub" data-v="${esc(p.name)}"><div class="tx"><b>🏠 ${esc(p.name)}</b><span>${esc(p.address)}</span><span>출연: ${esc([...p.who].join(', '))}</span></div><div class="r"><span class="dd">대회 ${p.dates.size}건</span><span>최근 ${md(p.last)}</span></div></button>`).join('')
+          : '<div class="empty">찾는 펍이 없어요.</div>';
       } else {
         const q = ex.q.trim().toLowerCase();
         const list = INFS.filter(f => (!ex.cat || f.category === ex.cat) && (!q || f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q) || f.id.includes(q)))
@@ -555,13 +598,16 @@
           return `<div class="row" data-act="who" data-id="${f.id}" style="--c:${f.color};cursor:pointer">${face(f)}<div class="tx"><b>${esc(f.name)} <small style="color:#8a8fa6;font-weight:500">${esc(f.category)}${v ? ` · 👀 ${v.toLocaleString()}` : ''}</small></b><span>${next ? `다음: ${md(next.date)} ${esc(next.title)}` : '예정된 일정 없음'}</span></div><button class="star${follows.has(f.id) ? ' on' : ''}" data-act="star" data-id="${f.id}" aria-label="팔로우">★</button></div>`;
         }).join('') : '<div class="empty">찾는 인플루언서가 없나요?<br>‘제보’로 알려주시면 추가할게요.</div>');
       }
-      const html = `<div class="tabs"><button data-act="tab" data-v="events" class="${ex.tab === 'events' ? 'on' : ''}">📋 다가오는 일정</button><button data-act="tab" data-v="people" class="${ex.tab === 'people' ? 'on' : ''}">👥 인플루언서</button></div>
-        ${ex.tab === 'people' ? `<input class="search" data-input="q" type="search" placeholder="이름·분야 검색" value="${esc(ex.q)}" autocomplete="off">` : ''}
-        <div class="pills"><button data-act="cat" data-v="" class="${ex.cat ? '' : 'on'}">전체</button>${cats.map(c => `<button data-act="cat" data-v="${esc(c)}" class="${ex.cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>
+      const html = `<div class="tabs"><button data-act="tab" data-v="events" class="${ex.tab === 'events' ? 'on' : ''}">📋 다가오는 일정</button><button data-act="tab" data-v="people" class="${ex.tab === 'people' ? 'on' : ''}">👥 인플루언서</button><button data-act="tab" data-v="pubs" class="${ex.tab === 'pubs' ? 'on' : ''}">🏠 펍</button></div>
+        ${ex.tab !== 'events' ? `<input class="search" data-input="q" type="search" placeholder="${ex.tab === 'pubs' ? '펍 이름·지역 검색' : '이름·분야 검색'}" value="${esc(ex.q)}" autocomplete="off">` : ''}
+        ${ex.tab !== 'pubs' ? `<div class="pills"><button data-act="cat" data-v="" class="${ex.cat ? '' : 'on'}">전체</button>${cats.map(c => `<button data-act="cat" data-v="${esc(c)}" class="${ex.cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div>` : ''}
         <div id="exBody">${body}</div>`;
       if (keep) { $('#exBody').innerHTML = body; return; }
       openSheet(html, (act, b, e) => {
-        if (act === 'tab') { ex.tab = b.dataset.v; render(); }
+        if (act === 'tab') { ex.tab = b.dataset.v; ex.q = ''; render(); }
+        else if (act === 'when') { ex.when = b.dataset.v; render(); }
+        else if (act === 'pub') { ex.pub = b.dataset.v; ex.tab = 'events'; render(); }
+        else if (act === 'pubclear') { ex.pub = ''; render(); }
         else if (act === 'cat') { ex.cat = b.dataset.v; render(); }
         else if (act === 'sort') {
           ex.sort = b.dataset.v;

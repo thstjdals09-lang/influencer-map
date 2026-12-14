@@ -19,7 +19,9 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TYPE_LABEL = {'popup': '팝업스토어', 'fanmeet': '팬미팅', 'shoot': '촬영', 'festival': '공연·행사', 'travel': '여행·브이로그'}
+TYPE_LABEL = {'popup': '팝업스토어', 'fanmeet': '팬미팅', 'shoot': '촬영', 'festival': '공연·행사', 'travel': '여행·브이로그',
+              'tourney': '토너먼트', 'satellite': '새틀라이트', 'bounty': '바운티', 'team': '팀전'}
+BRAND = '홀인위키'
 
 
 def read(name):
@@ -40,6 +42,9 @@ def times(ev):
     m = re.findall(r'(\d{1,2}):(\d{2})', ev.get('time') or '')
     start = '%02d:%s' % (int(m[0][0]), m[0][1]) if m else None
     end = '%02d:%s' % (int(m[1][0]), m[1][1]) if len(m) > 1 else None
+    if start and not end:  # 종료 시간이 없으면 5시간짜리로 본다
+        mins = min(int(m[0][0]) * 60 + int(m[0][1]) + 300, 23 * 60 + 59)
+        end = '%02d:%02d' % divmod(mins, 60)
     return start, end
 
 
@@ -67,7 +72,7 @@ def ics(f, site):
         return re.sub(r'([\\;,])', r'\\\1', s)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//eodiga//KO', 'CALSCALE:GREGORIAN',
-             'X-WR-CALNAME:' + t(f['name'] + ' 일정 (어디가?)'), 'X-PUBLISHED-TTL:PT6H']
+             'X-WR-CALNAME:' + t(f['name'] + ' 일정 (%s)' % BRAND), 'X-PUBLISHED-TTL:PT6H']
     for ev in f['events']:
         start, end = times(ev)
         d = ev['date'].replace('-', '')
@@ -104,7 +109,7 @@ def main():
     version = hashlib.sha1(''.join(read(n) for n in ('app.js', 'style.css', 'chars.js', 'config.js', 'data.json')).encode('utf-8')).hexdigest()[:8]
 
     def page(path, root, page_id, title, desc, url, og, events, static):
-        ld = {'@context': 'https://schema.org', '@graph': [{'@type': 'WebSite', 'name': '어디가?', 'url': site}] + events}
+        ld = {'@context': 'https://schema.org', '@graph': [{'@type': 'WebSite', 'name': BRAND, 'url': site}] + events}
         rep = {'TITLE': html.escape(title), 'DESC': html.escape(desc), 'URL': url, 'OG_IMAGE': og, 'ROOT': root,
                'PAGE_ID': page_id, 'V': version, 'STATIC': static,
                'JSONLD': json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')}
@@ -121,26 +126,30 @@ def main():
 
     # 전체 지도
     upcoming = sorted(((f, ev) for f in infs for ev in f['events'] if ev['date'] >= today), key=lambda x: x[1]['date'])
+    recent = sorted(((f, ev) for f in infs for ev in f['events']), key=lambda x: x[1]['date'], reverse=True)[:50]
     names = ', '.join(f['name'] for f in infs[:8])
-    page('index.html', '', '', '어디가? — 인플루언서 일정 지도',
-         '날짜를 누르면 인플루언서가 지도 위를 걸어 행사장으로! 팬미팅·팝업·공연 일정과 길찾기를 한 번에. %s 등 %d명의 일정.' % (names, len(infs)),
+    page('index.html', '', '', '홀인위키 — 홀덤 인플루언서 일정 지도',
+         '홀덤 인플루언서가 오늘 어느 펍에 가는지 지도에서 확인하세요. 초청 토너먼트 일정·포스터·대회 정보·길찾기를 한 번에. %s 등 %d명.' % (names, len(infs)),
          site, site + 'og/default.png',
          [jsonld_event(f, ev, site + f['id'] + '/') for f, ev in upcoming[:50]],
-         '<h1>어디가? — 인플루언서 일정 지도</h1><ul>%s</ul><h2>다가오는 일정</h2><ul>%s</ul>' % (
+         '<h1>홀인위키 — 홀덤 인플루언서 일정 지도</h1><ul>%s</ul><h2>일정</h2><ul>%s</ul>' % (
              ''.join('<li><a href="%s/">%s (%s) 일정</a></li>' % (f['id'], html.escape(f['name']), html.escape(f['category'])) for f in infs),
-             ''.join(ev_li(f, ev, f['id'] + '/') for f, ev in upcoming[:50])))
+             ''.join(ev_li(f, ev, f['id'] + '/') for f, ev in (upcoming[:50] or recent))))
 
     # 인플루언서별 페이지
     for f in infs:
         url = site + f['id'] + '/'
         nxt = next((ev for ev in f['events'] if ev['date'] >= today), None)
-        desc = '%s(%s)의 팬미팅·팝업·행사 일정을 지도에서 확인하고 길찾기까지.' % (f['name'], f['category'])
+        desc = '%s의 홀덤펍 초청 토너먼트 일정·포스터·대회 정보를 지도에서 확인하세요.' % f['name']
+        last = f['events'][-1] if f['events'] else None
         if nxt:
             desc += ' 다음 일정: %s %s (%s)' % (md(nxt['date']), nxt['title'], nxt['place'])
-        page(f['id'] + '/index.html', '../', f['id'], '%s 일정 지도 — 지금 어디? | 어디가?' % f['name'], desc, url,
+        elif last:
+            desc += ' 최근 출연: %s %s (%s)' % (md(last['date']), last['title'], last['place'])
+        page(f['id'] + '/index.html', '../', f['id'], '%s 일정·출연 기록 | 홀인위키' % f['name'], desc, url,
              site + 'og/%s.png' % f['id'],
              [jsonld_event(f, ev, url) for ev in f['events'] if ev['date'] >= today],
-             '<h1>%s 일정</h1><p>%s</p><ul>%s</ul><p><a href="../">전체 인플루언서 일정 지도</a></p>' % (
+             '<h1>%s 일정·출연 기록</h1><p>%s</p><ul>%s</ul><p><a href="../">홀인위키 — 홀덤 인플루언서 일정 지도</a></p>' % (
                  html.escape(f['name']), html.escape(f.get('bio', '')), ''.join(ev_li(f, ev, '') for ev in f['events'])))
         write('ics/%s.ics' % f['id'], ics(f, site))
 
