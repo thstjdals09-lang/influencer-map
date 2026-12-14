@@ -23,10 +23,10 @@
     travel:   { icon: '📸', label: '여행·브이로그' },
   };
   // 거리(km)에 따른 이동 수단
-  const modeFor = km => km < 3 ? { e: '🚶', t: '걸어가는 중' }
-    : km < 60 ? { e: '🚕', t: '택시 타고 이동 중' }
-    : km < 400 ? { e: '🚄', t: 'KTX 타고 이동 중' }
-    : { e: '✈️', t: '비행기 타고 이동 중' };
+  const modeFor = km => km < 3 ? { k: 'walk', t: '걸어가는 중' }
+    : km < 60 ? { k: 'taxi', t: '택시 타고 이동 중' }
+    : km < 400 ? { k: 'train', t: 'KTX 타고 이동 중' }
+    : { k: 'plane', t: '비행기 타고 이동 중' };
 
   function km(a, b) {
     const R = 6371, r = x => x * Math.PI / 180;
@@ -34,16 +34,24 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   }
   const fmtKm = d => d < 1 ? `${Math.round(d * 1000)}m` : d < 100 ? `${d.toFixed(1)}km` : `${Math.round(d)}km`;
-  const face = f => f.photo ? `<img src="${esc(f.photo)}" alt="">` : `<em>${f.avatar}</em>`;
+  const face = f => f.photo ? `<img src="${esc(f.photo)}" alt="">` : window.headSVG(f);
 
   // ---------- 상태 ----------
   let selDate = TODAY, focusId = null, runId = 0, me = null;
 
   // ---------- 지도 ----------
-  const map = L.map('map', { zoomControl: false }).setView([36.3, 127.8], 7);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  const map = L.map('map', { zoomControl: false, maxZoom: 18 }).setView([36.3, 127.8], 7);
+  // 배경 지도: OpenFreeMap (키·사용량 제한 없는 무료 벡터 타일)
+  const base = L.maplibreGL({
+    style: 'https://tiles.openfreemap.org/styles/liberty',
+    attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
+  // 지명을 한국어 우선으로 표시
+  const gl = base.getMaplibreMap();
+  gl.on('load', () => gl.getStyle().layers.forEach(l => {
+    if (l.type === 'symbol' && JSON.stringify(l.layout?.['text-field'] || '').includes('name'))
+      gl.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ko'], ['get', 'name']]);
+  }));
   map.attributionControl.setPosition('bottomright');
   const trails = L.layerGroup().addTo(map), pins = L.layerGroup().addTo(map);
 
@@ -55,8 +63,8 @@
       m = L.marker([f.base.lat, f.base.lng], {
         zIndexOffset: 1000,
         icon: L.divIcon({
-          className: '', iconSize: [64, 84], iconAnchor: [32, 78],
-          html: `<div class="char" style="--c:${f.color}"><div class="tag">${esc(f.name)}</div><div class="body">${f.photo ? `<img src="${esc(f.photo)}" alt="">` : f.avatar}</div><div class="badge"></div></div>`,
+          className: '', iconSize: [64, 98], iconAnchor: [32, 94],
+          html: `<div class="char" style="--c:${f.color}"><div class="tag">${esc(f.name)}</div><div class="body">${window.charSVG(f, 'idle')}</div><div class="badge"></div></div>`,
         }),
       });
       m.on('click', () => { stopPlay(); setFocus(f.id); });
@@ -64,11 +72,13 @@
     }
     return m;
   }
-  function setChar(f, badge, moving, flip) {
+  // state: idle | rest | walk | taxi | train | plane (chars.js 참고)
+  function setChar(f, state, badge, flip) {
     const el = charOf(f).getElement()?.querySelector('.char');
     if (!el) return;
-    el.querySelector('.badge').textContent = badge;
-    el.classList.toggle('moving', !!moving);
+    el.querySelector('.body').innerHTML = window.charSVG(f, state);
+    el.querySelector('.badge').textContent = badge || '';
+    el.classList.toggle('moving', state !== 'idle' && state !== 'rest');
     el.classList.toggle('flip', !!flip);
   }
   const posOf = f => { const p = charOf(f).getLatLng(); return { lat: p.lat, lng: p.lng }; };
@@ -79,7 +89,7 @@
     if (!map.hasLayer(m)) m.addTo(map);
     if (d < 0.05) return true;
     const mode = modeFor(d);
-    setChar(f, mode.e, true, to.lng > from.lng); // 이모지는 왼쪽을 보므로 동쪽으로 갈 때 뒤집는다
+    setChar(f, mode.k, '', to.lng < from.lng); // 탈것 그림은 오른쪽을 보므로 서쪽으로 갈 때 뒤집는다
     await sleep(delay);
     if (id !== runId) return false;
     const line = L.polyline([[from.lat, from.lng]], { color: f.color, weight: 4, dashArray: '2 10', lineCap: 'round' }).addTo(trails);
@@ -117,7 +127,7 @@
       }
       if (!(await move(f, to, id, 950))) return false;
       map.flyTo([to.lat, to.lng], ev ? 16 : 11, { duration: 0.9 });
-      setChar(f, ev ? TYPES[ev.type].icon : '💤', false);
+      setChar(f, ev ? 'idle' : 'rest', ev ? TYPES[ev.type].icon : '');
       $('#where').textContent = ev ? `${md(date)} · ${ev.place}에서 ${ev.title}` : `${md(date)} · 일정 없음, ${f.base.name}에서 쉬는 중`;
     } else {
       const list = INFS.filter(f => f.byDate[date]);
@@ -129,7 +139,7 @@
         map.flyToBounds(L.latLngBounds(pts).pad(0.3), { duration: 0.8, maxZoom: 15 });
         await Promise.all(list.map(f => move(f, f.byDate[date], id, 950)));
         if (id !== runId) return false;
-        list.forEach(f => setChar(f, TYPES[f.byDate[date].type].icon, false));
+        list.forEach(f => setChar(f, 'idle', TYPES[f.byDate[date].type].icon));
         map.flyToBounds(L.latLngBounds(list.map(f => [f.byDate[date].lat, f.byDate[date].lng])).pad(0.4), { duration: 0.9, maxZoom: 14 });
         $('#where').textContent = `${md(date)} · 행사 ${list.length}건`;
       } else {
@@ -218,7 +228,7 @@
       card.querySelectorAll('.row').forEach(b => b.addEventListener('click', () => { stopPlay(); setFocus(b.dataset.id); }));
     } else {
       const f = byId[focusId], ev = f.byDate[selDate];
-      const by = `<div class="by" style="color:${f.color}">${f.photo ? '' : f.avatar} ${esc(f.name)} · ${esc(f.category)}</div>`;
+      const by = `<div class="by" style="color:${f.color}">${face(f)} ${esc(f.name)} · ${esc(f.category)}</div>`;
       if (!ev) {
         const next = f.events.find(e => e.date > selDate);
         card.innerHTML = `${by}<h2>💤 쉬는 날</h2><div class="meta">${md(selDate)}에는 일정이 없어요.${next ? ` 다음 일정은 ${md(next.date)} ${esc(next.title)}` : ''}</div>` +
